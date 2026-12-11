@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: tasks-api
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: tasks-api
@@ -15,6 +15,26 @@ spec:
       containers:
       - name: web
         image: tasks-api:local
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
         env:
         - name: NORMALIZER_URL
-          value: "http://title-normalizer-service:5001"
+          valueFrom:
+            configMapKeyRef:
+              name: tasks-api-config
+              key: NORMALIZER_URL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+            protocol: HTTP2
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5050
+            protocol: HTTP2

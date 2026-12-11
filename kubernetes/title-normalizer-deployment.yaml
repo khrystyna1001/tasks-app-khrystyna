@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: title-normalizer
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: title-normalizer
@@ -15,3 +15,24 @@ spec:
       containers:
       - name: web
         image: title-normalizer:local
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+          env:
+          - name: READY_AFTER_SECONDS
+            valueFrom:
+              configMapKeyRef:
+                name: tasks-api-config
+                key: READY_AFTER_SECONDS
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 5001
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 5001
